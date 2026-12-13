@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PlatTech Sticky Reviewer</title>
+<meta name="claude:search" content="An interactive study reviewer for an IT Platform Technologies course, styled as a yellow sticky note. Flip flashcards or take a multiple-choice quiz by topic: Linux chmod permissions, servers, Apache/IIS/Nginx, high availability, mobile apps, mobile OS, hardware and dev tools. Also known as a flashcard and quiz app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#e9e4d8;--note:#fff3a0;--note2:#ffe96b;--ink:#3a3320;--mute:#7a6f4d;--ok:#2e7d32;--bad:#c62828;--chip:#fff;--shadow:rgba(60,50,20,.28)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1f1d18;--note:#d9c95c;--note2:#c9b73f;--ink:#2b2610;--mute:#5d5420;--chip:#f3e9a6;--shadow:rgba(0,0,0,.6)}}
+:root[data-theme="dark"]{--bg:#1f1d18;--note:#d9c95c;--note2:#c9b73f;--ink:#2b2610;--mute:#5d5420;--chip:#f3e9a6;--shadow:rgba(0,0,0,.6)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:"Segoe Print","Comic Sans MS","Marker Felt",system-ui,sans-serif;color:var(--ink);min-height:100vh;display:flex;justify-content:center;padding:18px 12px 40px}
+.wrap{width:100%;max-width:520px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
+.tab{flex:none;border:0;background:var(--chip);color:#3a3320;padding:6px 11px;border-radius:4px;font:inherit;font-size:13px;cursor:pointer;box-shadow:0 2px 4px var(--shadow);transform:rotate(-1deg)}
+.tab:nth-child(even){transform:rotate(1.2deg)}
+.tab.on{background:#ff9f68;font-weight:700}
+.note{position:relative;background:linear-gradient(170deg,var(--note),var(--note2));padding:34px 24px 22px;min-height:400px;box-shadow:0 14px 24px var(--shadow),0 2px 0 rgba(0,0,0,.05);transform:rotate(-.6deg);border-bottom-right-radius:38px 14px}
+.note:before{content:"";position:absolute;top:-12px;left:50%;width:110px;height:26px;margin-left:-55px;background:rgba(255,255,255,.55);transform:rotate(2deg);box-shadow:0 1px 3px var(--shadow)}
+.note:after{content:"";position:absolute;right:0;bottom:0;width:38px;height:38px;background:linear-gradient(315deg,var(--bg) 50%,rgba(0,0,0,.14) 50%);border-top-left-radius:6px}
+.modes{display:flex;gap:8px;margin-bottom:14px}
+.modes button,.btn{border:2px solid var(--ink);background:transparent;color:var(--ink);font:inherit;font-size:14px;padding:6px 12px;border-radius:6px;cursor:pointer}
+.modes button.on,.btn.pri{background:var(--ink);color:var(--note)}
+.meta{font-size:13px;color:var(--mute);display:flex;justify-content:space-between;margin-bottom:10px}
+.bar{height:6px;background:rgba(0,0,0,.12);border-radius:3px;margin-bottom:16px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink);width:0;transition:width .3s}
+.card{min-height:190px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-size:21px;line-height:1.35;cursor:pointer;padding:8px;border:2px dashed rgba(0,0,0,.25);border-radius:8px;user-select:none}
+.card small{font-size:12px;color:var(--mute);margin-bottom:8px;text-transform:uppercase;letter-spacing:.08em}
+.card.back{font-weight:700;background:rgba(255,255,255,.35)}
+.row{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;justify-content:center}
+.q{font-size:19px;line-height:1.35;margin:4px 0 14px}
+.opt{display:block;width:100%;text-align:left;margin-bottom:8px;border:2px solid var(--ink);background:rgba(255,255,255,.3);color:var(--ink);font:inherit;font-size:15px;padding:9px 12px;border-radius:6px;cursor:pointer}
+.opt:hover:not(:disabled){background:rgba(255,255,255,.6)}
+.opt.ok{background:var(--ok);border-color:var(--ok);color:#fff}.opt.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.score{text-align:center;font-size:42px;margin:30px 0 6px}
+.hint{text-align:center;font-size:12px;color:var(--mute);margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="tabs" id="tabs"></div>
+  <div class="note" id="note"></div>
+</div>
+<script>
+var T={all:"★ All",chm:"chmod",srv:"Servers",web:"Apache · IIS · Nginx",ha:"High Availability",app:"Mobile Apps",os:"Mobile OS",hw:"Hardware",dev:"Dev & Publish"};
+var D=[
+["chm","What does the chmod command do?","Changes file permissions"],
+["chm","The three categories chmod targets","user, group, other"],
+["chm","What do r, w, x stand for?","read, write, execute"],
+["chm","Relative permission","Changes only what you specify; other bits stay unchanged"],
+["chm","Absolute permission","Sets all nine bits at once using three octal numbers"],
+["chm","In chmod, what does + do?","Assigns a permission"],
+["chm","In chmod, what does - do?","Removes a permission"],
+["chm","In chmod, what does = do?","Sets exactly the permissions given"],
+["chm","Command to view existing permissions","ls -l"],
+["chm","In drwxr-xr-x, what does the first d mean?","The item is a directory"],
+["chm","In drwxr-xr-x, what can the group do?","Read and execute (r-x)"],
+["chm","Example of a relative command","chmod u+r file.txt"],
+["srv","What is a server?","A system that provides services or data to clients over a network"],
+["srv","Which server trait means it runs 24/7?","Always on"],
+["srv","Which server resolves domain names to IP addresses?","DNS server"],
+["srv","Which server dynamically assigns IP addresses?","DHCP server"],
+["srv","Which server distributes traffic across other servers?","Load balancer"],
+["srv","Which server is an intermediary that filters requests?","Proxy server"],
+["srv","Which server synchronizes time across a network?","NTP (time) server"],
+["srv","The 3 steps of a server’s general function","Client request → processing → response"],
+["srv","Examples of web servers","Apache, NGINX, Microsoft IIS"],
+["web","Apache module for URL rewriting","mod_rewrite"],
+["web","Apache module for SSL/TLS","mod_ssl"],
+["web","Three types of Apache virtual hosting","IP-based, name-based, port-based"],
+["web","Command to install Apache on Debian","sudo apt install apache2"],
+["web","Console command to check if Apache runs","systemctl status apache2"],
+["web","Which web server is Microsoft’s, for Windows?","IIS"],
+["web","IIS feature that isolates apps for reliability","Application pooling"],
+["web","IIS graphical management tool","IIS Manager"],
+["web","Nginx’s architecture","Event-driven and asynchronous"],
+["web","Nginx load-balancing algorithms","Round-robin, least connections, IP hash"],
+["web","A drawback of Nginx","No .htaccess support; needs backends like PHP-FPM for dynamic content"],
+["web","Why stop Apache before starting Nginx?","Both try to bind to port 80"],
+["ha","What does Keepalived manage?","A Virtual IP (VIP) between redundant servers"],
+["ha","What is the VIP?","The shared IP address clients use"],
+["ha","Roles of Server 1 and Server 2","MASTER and BACKUP"],
+["ha","If the master fails, then…","The backup takes over the VIP"],
+["ha","Purpose of the chk_apache script","Checks that Apache is active"],
+["ha","High Availability vs. Cloud Computing","HA is an objective; cloud is a delivery model that can provide the resources"],
+["app","Apache Cordova is used to…","Package a web UI into a hybrid app"],
+["app","Three app approaches compared in Unit 1","Native, hybrid, web-based"],
+["app","What does RWD stand for?","Responsive Web Design"],
+["app","What is MDM used for?","Configuring and managing mobile devices"],
+["app","Channel used to secure app communication","HTTPS"],
+["app","Unit 3 topics","Deployment, power consumption, synchronization, patterns"],
+["os","The four Android layers","Application, Framework, Libraries/Runtime, Linux Kernel"],
+["os","ActivityManager belongs to which Android layer?","Application Framework"],
+["os","SQLite sits in which Android layer?","Libraries / Android Runtime"],
+["os","Each Android app runs in its own…","Dalvik VM instance (separate process)"],
+["os","Android hardware is mainly based on…","ARM architecture"],
+["os","The four iOS layers","Core OS, Core Services, Media, Cocoa Touch"],
+["os","Top layer of iOS","Cocoa Touch"],
+["os","iOS multi-touch gestures","Swipe, pinch, tap, reverse pinch"],
+["os","iOS flagship voice assistant","Siri"],
+["os","Latest Windows mobile OS covered","Windows 10 Mobile"],
+["hw","Maker of Snapdragon processors","Qualcomm"],
+["hw","Architecture Snapdragon now uses","ARM"],
+["hw","Memory types covered in Unit 9","MROM, PROM, EPROM, EEPROM, flash"],
+["hw","Sensors covered in Unit 10","Gyroscope, accelerometer, compass, proximity"],
+["hw","I/O devices covered in Unit 11","Display, camera, speakers, microphone"],
+["hw","FWVGA stands for","Full Wide VGA (480 x 854)"],
+["dev","Native Android tools","Android Studio and Eclipse"],
+["dev","Native iOS tools","Xcode and Swift"],
+["dev","Native Windows tools","C# and XAML"],
+["dev","Cross-platform tools covered","Xamarin and PhoneGap"],
+["dev","App stores covered","Google Play, Apple App Store, Windows Store"],
+["dev","CPM means","Effective cost per 1000 impressions"],
+["dev","Facebook’s ad network for apps","Audience Network"]
+];
+var topic="all",mode="card",deck=[],i=0,flip=false,got={},quiz=null;
+var $=function(id){return document.getElementById(id)};
+function shuf(a){a=a.slice();for(var k=a.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1)),t=a[k];a[k]=a[j];a[j]=t}return a}
+function pick(){deck=shuf(D.filter(function(c){return topic=="all"||c[0]==topic}));i=0;flip=false;got={};quiz=null}
+function tabs(){$("tabs").innerHTML=Object.keys(T).map(function(k){return '<button class="tab'+(k==topic?' on':'')+'" data-t="'+k+'">'+T[k]+'</button>'}).join("");
+ $("tabs").onclick=function(e){var k=e.target.getAttribute("data-t");if(k){topic=k;pick();tabs();draw()}}}
+function head(){return '<div class="modes"><button data-m="card" class="'+(mode=="card"?'on':'')+'">Flashcards</button><button data-m="quiz" class="'+(mode=="quiz"?'on':'')+'">Quiz</button></div>'}
+function draw(){var h=head();
+ if(mode=="card"){var c=deck[i],n=Object.keys(got).length;
+  h+='<div class="meta"><span>Card '+(i+1)+' / '+deck.length+'</span><span>✓ '+n+' known</span></div><div class="bar"><i style="width:'+(n/deck.length*100)+'%"></i></div>'+
+  '<div class="card'+(flip?' back':'')+'" id="cd"><small>'+(flip?'Answer':T[c[0]])+'</small>'+(flip?c[2]:c[1])+'</div>'+
+  '<div class="row"><button class="btn" id="pv">← Prev</button><button class="btn" id="rv">Still learning</button><button class="btn pri" id="kn">Got it ✓</button><button class="btn" id="sh">Shuffle</button></div><div class="hint">Tap the card to flip it</div>';
+ } else h+=qz();
+ $("note").innerHTML=h;
+ $("note").querySelectorAll("[data-m]").forEach(function(b){b.onclick=function(){mode=b.getAttribute("data-m");quiz=null;draw()}});
+ if(mode=="card"){$("cd").onclick=function(){flip=!flip;draw()};
+  $("pv").onclick=function(){i=(i+deck.length-1)%deck.length;flip=false;draw()};
+  $("rv").onclick=function(){delete got[i];i=(i+1)%deck.length;flip=false;draw()};
+  $("kn").onclick=function(){got[i]=1;i=(i+1)%deck.length;flip=false;draw()};
+  $("sh").onclick=function(){pick();draw()}}
+ else bindq()}
+function qz(){
+ if(!quiz){var qs=shuf(D.filter(function(c){return topic=="all"||c[0]==topic})).slice(0,10);
+  quiz={qs:qs,n:0,s:0,done:false,ans:null,opts:null}}
+ if(quiz.n>=quiz.qs.length){var p=Math.round(quiz.s/quiz.qs.length*100);
+  return '<div class="score">'+quiz.s+' / '+quiz.qs.length+'</div><div class="q" style="text-align:center">'+(p>=80?'Great job! 🎉':p>=50?'Getting there, review the misses.':'Keep studying, you’ve got this!')+'</div><div class="row"><button class="btn pri" id="again">Try again</button></div>'}
+ var c=quiz.qs[quiz.n];
+ if(!quiz.opts){var same=D.filter(function(x){return x[2]!=c[2]&&x[0]==c[0]}),oth=D.filter(function(x){return x[2]!=c[2]&&x[0]!=c[0]});
+  var w=shuf(same).concat(shuf(oth)).map(function(x){return x[2]}).filter(function(v,k,a){return a.indexOf(v)==k}).slice(0,3);
+  quiz.opts=shuf(w.concat([c[2]]))}
+ var o=quiz.opts.map(function(t,k){var cl="";if(quiz.ans!==null){if(t==c[2])cl=" ok";else if(k==quiz.ans)cl=" bad"}
+  return '<button class="opt'+cl+'" data-o="'+k+'"'+(quiz.ans!==null?' disabled':'')+'>'+t+'</button>'}).join("");
+ return '<div class="meta"><span>Question '+(quiz.n+1)+' / '+quiz.qs.length+'</span><span>Score '+quiz.s+'</span></div><div class="bar"><i style="width:'+(quiz.n/quiz.qs.length*100)+'%"></i></div><div class="q">'+c[1]+'</div>'+o+
+ (quiz.ans!==null?'<div class="row"><button class="btn pri" id="nx">'+(quiz.n+1>=quiz.qs.length?'See score':'Next →')+'</button></div>':'')}
+function bindq(){
+ $("note").querySelectorAll("[data-o]").forEach(function(b){b.onclick=function(){var k=+b.getAttribute("data-o");quiz.ans=k;if(quiz.opts[k]==quiz.qs[quiz.n][2])quiz.s++;draw()}});
+ var nx=$("nx");if(nx)nx.onclick=function(){quiz.n++;quiz.ans=null;quiz.opts=null;draw()};
+ var ag=$("again");if(ag)ag.onclick=function(){quiz=null;draw()}}
+pick();tabs();draw();
+</script>
+</body>
+</html>
